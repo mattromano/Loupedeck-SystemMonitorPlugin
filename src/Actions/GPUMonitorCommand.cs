@@ -17,9 +17,7 @@ namespace Loupedeck.PCMonitorPlugin
 
         private Single _gpuLoad = 0;
         private Single _gpuTemp = 0;
-        private Single _gpuPower = 0;
         private String _tempUnit = "°C";
-        private String _powerUnit = "W";
         private Boolean _isAvailable = false;
 
         public GPUMonitorCommand()
@@ -43,9 +41,8 @@ namespace Loupedeck.PCMonitorPlugin
             {
                 var hasLoad = this._reader.TryGetGPUUsage(out var load);
                 var hasTemp = this._reader.TryGetGPUTemperature(out var temp, out var tempUnit);
-                var hasPower = this._reader.TryGetGPUPower(out var power, out var powerUnit);
 
-                if (hasLoad || hasTemp || hasPower)
+                if (hasLoad || hasTemp)
                 {
                     var changed = false;
 
@@ -59,13 +56,6 @@ namespace Loupedeck.PCMonitorPlugin
                     {
                         this._gpuTemp = temp;
                         this._tempUnit = String.IsNullOrEmpty(tempUnit) ? "°C" : tempUnit;
-                        changed = true;
-                    }
-
-                    if (hasPower && Math.Abs(this._gpuPower - power) > 0.5f)
-                    {
-                        this._gpuPower = power;
-                        this._powerUnit = String.IsNullOrEmpty(powerUnit) ? "W" : powerUnit;
                         changed = true;
                     }
 
@@ -92,7 +82,7 @@ namespace Loupedeck.PCMonitorPlugin
 
         protected override void RunCommand(String actionParameter)
         {
-            PluginLog.Info($"GPU Monitor - Load: {this._gpuLoad}%, Temp: {this._gpuTemp}{this._tempUnit}, Power: {this._gpuPower}{this._powerUnit}");
+            PluginLog.Info($"GPU Monitor - Load: {this._gpuLoad}%, Temp: {this._gpuTemp}{this._tempUnit}");
         }
 
         protected override String GetCommandDisplayName(String actionParameter, PluginImageSize imageSize) => null;
@@ -120,16 +110,12 @@ namespace Loupedeck.PCMonitorPlugin
                 }
 
                 // Load
-                builder.DrawText("L", 5, 20, 20, 20, labelColor, LABEL_FONT_SIZE);
-                builder.DrawText($"{this._gpuLoad:F0}%", 22, 20, 65, 20, valueColor, VALUE_FONT_SIZE);
+                builder.DrawText("L", 5, 25, 20, 25, labelColor, LABEL_FONT_SIZE);
+                builder.DrawText($"{this._gpuLoad:F0}%", 22, 25, 65, 25, valueColor, VALUE_FONT_SIZE);
 
                 // Temperature
-                builder.DrawText("T", 5, 42, 20, 20, labelColor, LABEL_FONT_SIZE);
-                builder.DrawText($"{this._gpuTemp:F0}°", 22, 42, 65, 20, valueColor, VALUE_FONT_SIZE);
-
-                // Power
-                builder.DrawText("P", 5, 64, 20, 20, labelColor, LABEL_FONT_SIZE);
-                builder.DrawText($"{this._gpuPower:F0}W", 22, 64, 65, 20, valueColor, VALUE_FONT_SIZE);
+                builder.DrawText("T", 5, 52, 20, 25, labelColor, LABEL_FONT_SIZE);
+                builder.DrawText($"{this._gpuTemp:F0}°", 22, 52, 65, 25, valueColor, VALUE_FONT_SIZE);
 
                 return builder.ToImage();
             }

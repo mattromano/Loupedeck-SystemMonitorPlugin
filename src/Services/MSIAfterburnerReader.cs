@@ -102,17 +102,15 @@ namespace Loupedeck.PCMonitorPlugin.Services
                     var entryPtr = IntPtr.Add(pBuffer, entryOffset);
                     var entry = Marshal.PtrToStructure<MAHM_SHARED_MEMORY_ENTRY>(entryPtr);
 
-                    // Check if this entry matches any of the search names
-                    if (entry.szSrcName != null)
+                    // Check if this entry matches any of the search names (check both source and localized names)
+                    foreach (var searchName in searchNames)
                     {
-                        foreach (var searchName in searchNames)
+                        if ((entry.szSrcName != null && entry.szSrcName.Contains(searchName, StringComparison.OrdinalIgnoreCase))
+                            || (entry.szLocalizedSrcName != null && entry.szLocalizedSrcName.Contains(searchName, StringComparison.OrdinalIgnoreCase)))
                         {
-                            if (entry.szSrcName.Contains(searchName, StringComparison.OrdinalIgnoreCase))
-                            {
-                                value = entry.data;
-                                unit = entry.szSrcUnits ?? String.Empty;
-                                return true;
-                            }
+                            value = entry.data;
+                            unit = entry.szSrcUnits ?? String.Empty;
+                            return true;
                         }
                     }
 
@@ -143,8 +141,8 @@ namespace Loupedeck.PCMonitorPlugin.Services
         // Tries to read GPU usage percentage
         public Boolean TryGetGPUUsage(out Single usage)
         {
-            // Based on actual MSI Afterburner entry names
-            var result = this.TryGetValue(new[] { "GPU usage" }, out usage, out _);
+            // Search multiple variations - entry names vary by GPU count and MSI Afterburner version
+            var result = this.TryGetValue(new[] { "GPU usage", "GPU1 usage", "GPU2 usage" }, out usage, out _);
             return result;
         }
 
